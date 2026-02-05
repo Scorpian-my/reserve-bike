@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل رزرو دوچرخه شهری</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #eee;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.75rem;
+      color: #00d9ff;
+    }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: #7dd3fc;
+    }
+    input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.2);
+      color: #fff;
+      font-size: 1rem;
+      font-family: inherit;
+      margin-bottom: 0.75rem;
+    }
+    input::placeholder { color: rgba(255,255,255,0.4); }
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    button:hover { transform: scale(1.02); }
+    .btn-reserve {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+    .btn-return {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+    .result {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .result.success {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      display: block;
+    }
+    .result.error {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      display: block;
+    }
+    .result pre { margin-top: 0.5rem; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚲 پنل رزرو دوچرخه شهری</h1>
+
+    <div class="card">
+      <h2>رزرو دوچرخه</h2>
+      <input type="text" id="nationalId" placeholder="کد ملی (۱۰ رقم)" maxlength="10">
+      <button class="btn-reserve" onclick="reserveBike()">رزرو دوچرخه</button>
+      <div id="reserveResult" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h2>بازگرداندن دوچرخه</h2>
+      <input type="text" id="deliveryCode" placeholder="کد تحویل (۶ رقم)" maxlength="6">
+      <button class="btn-return" onclick="returnBike()">بازگرداندن دوچرخه</button>
+      <div id="returnResult" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin + '/api/bike';
+
+    function show(el, type, msg, data) {
+      el.className = 'result ' + type;
+      el.innerHTML = msg + (data ? '<pre>' + JSON.stringify(data, null, 2) + '</pre>' : '');
+      el.style.display = 'block';
+    }
+
+    async function reserveBike() {
+      const nationalId = document.getElementById('nationalId').value.trim();
+      const el = document.getElementById('reserveResult');
+      if (!nationalId) {
+        show(el, 'error', 'کد ملی را وارد کنید.');
+        return;
+      }
+      try {
+        const res = await fetch(API + '/reserve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nationalId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          show(el, 'success', 'دوچرخه با موفقیت رزرو شد.', data.data);
+        } else {
+          show(el, 'error', data.error || 'خطا در رزرو', data);
+        }
+      } catch (e) {
+        show(el, 'error', 'خطا در اتصال به سرور: ' + e.message);
+      }
+    }
+
+    async function returnBike() {
+      const deliveryCode = document.getElementById('deliveryCode').value.trim();
+      const el = document.getElementById('returnResult');
+      if (!deliveryCode) {
+        show(el, 'error', 'کد تحویل را وارد کنید.');
+        return;
+      }
+      try {
+        const res = await fetch(API + '/return', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deliveryCode })
+        });
+        const data = await res.json();
+        if (data.success) {
+          show(el, 'success', 'دوچرخه با موفقیت بازگردانده شد.', data.data);
+        } else {
+          show(el, 'error', data.error || 'خطا در بازگرداندن', data);
+        }
+      } catch (e) {
+        show(el, 'error', 'خطا در اتصال به سرور: ' + e.message);
+      }
+    }
+  </script>
+</body>
+</html>

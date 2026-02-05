@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود به سیستم رزرو دوچرخه</title>
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-card">
+            <h1>ورود به سیستم</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="nationalId">کد ملی:</label>
+                    <input type="text" id="nationalId" name="nationalId" required maxlength="10" pattern="\d{10}">
+                </div>
+                <div class="form-group">
+                    <label for="password">رمز عبور:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">ورود</button>
+            </form>
+            <p class="auth-link">حساب کاربری ندارید؟ <a href="register.html">ثبت‌نام کنید</a></p>
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+    <script src="../js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم رزرو دوچرخه</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>سیستم رزرو دوچرخه شهری</h1>
+            <div class="user-info">
+                <span id="userNationalId"></span>
+                <span id="walletBalance"></span>
+                <button id="logoutBtn" class="btn btn-secondary">خروج</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="reserve">رزرو دوچرخه</button>
+            <button class="tab-btn" data-tab="myBike">دوچرخه من</button>
+        </div>
+
+        <div id="reserveTab" class="tab-content active">
+            <h2>لیست دوچرخه‌ها</h2>
+            <div id="bikesGrid" class="bikes-grid">
+                <!-- دوچرخه‌ها به صورت پویا اضافه می‌شوند -->
+            </div>
+        </div>
+
+        <div id="myBikeTab" class="tab-content">
+            <h2>دوچرخه رزرو شده</h2>
+            <div id="myBikeInfo" class="my-bike-info">
+                <!-- اطلاعات دوچرخه رزرو شده -->
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال رزرو -->
+    <div id="reserveModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3 id="modalBikeName"></h3>
+            <p>آیا مطمئن هستید که می‌خواهید این دوچرخه را رزرو کنید؟</p>
+            <button id="confirmReserve" class="btn btn-primary">تأیید رزرو</button>
+        </div>
+    </div>
+
+    <!-- مودال بازگرداندن -->
+    <div id="returnModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>بازگرداندن دوچرخه</h3>
+            <div class="form-group">
+                <label for="deliveryCode">کد تحویل ۶ رقمی:</label>
+                <input type="text" id="deliveryCode" name="deliveryCode" required maxlength="6" pattern="\d{6}">
+            </div>
+            <button id="confirmReturn" class="btn btn-primary">تأیید بازگرداندن</button>
+            <div id="returnMessage" class="message"></div>
+        </div>
+    </div>
+
+    <!-- پیام‌های سیستم -->
+    <div id="systemMessage" class="system-message"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>
